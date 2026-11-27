@@ -119,3 +119,62 @@ cmake --build . -- -j $(nproc) #构建项目（最大线程）
 ```bash
 cpack -C Release #通过CPack打包
 ```
+
+## 文档构建
+
+1. 安装Python：
+
+### Windows
+
+- 在[Python官网](https://www.python.org/)下载安装Python
+
+- 或者使用[Astral uv](https://docs.astral.sh/uv/)：
+
+```powershell
+powershell -ExecutionPolicy ByPass -c "irm https://astral.sh/uv/install.ps1 | iex" #通过Powershell安装
+pipx install uv #或者pipx
+uv python install 3.14 #安装Python 3.14
+```
+
+### Linux
+
+- 通过包管理器安装：
+
+```bash
+sudo apt install python3 python3-pip python3-venv #Debian系
+
+sudo dnf install python3 #红帽系
+
+sudo pacman -S python python-pip #archlinux/manjaro
+```
+
+- 或者使用[Astral uv](https://docs.astral.sh/uv/)：
+
+```bash
+curl -LsSf https://astral.sh/uv/install.sh | sh #使用curl安装
+pipx install uv #或者pipx
+uv python install 3.14 #安装Python 3.14
+```
+
+2. 创建虚拟环境
+
+```bash
+python -m venv .venv #创建虚拟环境
+source .venv/bin/activate #激活虚拟环境
+.venv\Scripts\activate.bat #Windows环境下激活虚拟环境
+```
+
+3. 安装依赖
+
+```bash
+pip install -r requirements.txt #安装依赖
+uv pip install -r requirements.txt #安装依赖（Astral uv）
+```
+
+4. 构建文档
+
+```bash
+mkdocs build #构建文档
+mkdocs serve #启动本地服务端
+mkdocs gh-deploy #部署到github pages
+```
