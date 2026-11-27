@@ -12,6 +12,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
 set(MCPARSER_LINUX_BUNDLE OFF CACHE BOOL "启用Linux动态库打包")
 
+include(FetchContent)
+
 message(STATUS "CMake版本: ${CMAKE_VERSION}")
 
 if(CMAKE_BUILD_TYPE STREQUAL "Release")
@@ -23,7 +25,6 @@ endif()
 # 查找依赖
 find_package(PkgConfig REQUIRED)
 pkg_check_modules(JSONCPP REQUIRED jsoncpp)
-pkg_check_modules(FMT REQUIRED fmt)
 find_package(CURL REQUIRED)
 find_package(OpenSSL REQUIRED)
 
@@ -49,6 +50,26 @@ else()
   set(GIT_COMMIT_HASH "unknown")
   set(GIT_BRANCH "no-git")
 endif()
+
+option(MCPARSER_FMT_REPO "拉取的fmt库的Git仓库" "github")
+
+set(FMT_REPO "https://github.com/fmtlib/fmt.git")
+
+if(FMT_REPO STREQUAL "github")
+  set(FMT_REPO "https://github.com/fmtlib/fmt.git")
+elseif(FMT_REPO STREQUAL "gitee")
+  set(FMT_REPO "https://gitee.com/mirrors/fmt.git")
+elseif(FMT_REPO STREQUAL "atomgit")
+  set(FMT_REPO "https://atomgit.com/GitHub_Trending/fm/fmt.git")
+else()
+  message(FATAL_ERROR "设置的仓库不属于\"github\"、\"gitee\"和\"atomgit\"其中的一种！")
+endif()
+
+FetchContent_Declare(
+  fmt
+  GIT_REPOSITORY ${FMT_REPO}
+  GIT_TAG 12.2.1
+)
 
 # 选项：是否开启文档构建，默认OFF，按需打开
 option(MCPARSER_BUILD_DOCS "Build documentation with MkDocs" OFF)
@@ -131,6 +152,8 @@ include_directories(${CMAKE_CURRENT_BINARY_DIR})
 include_directories(${JSONCPP_INCLUDE_DIRS})
 include_directories(${CURL_INCLUDE_DIRS})
 include_directories(src/include)
+
+FetchContent_MakeAvailable(fmt)
 
 add_executable(mcparser ${SRC_FILES} ${CMAKE_BINARY_DIR}/resources.rc)
 
