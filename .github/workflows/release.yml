@@ -1,0 +1,125 @@
+name: Multi-platform Release
+on:
+  push:
+    tags:
+      - 'v*'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false # 一个平台失败，不打断别的平台构建
+      matrix:
+        os: [ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Configure & Build (CMake)
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release -j$(nproc)
+
+      - name: Package
+        working-directory: build
+        run: cpack -C Release -G DEB;TGZ
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bin-${{ matrix.os }}
+          path: build/*.{tar.gz,deb}
+          if-no-files-found: ignore
+  build-rpm:
+    runs-on: ubuntu-latest
+    container: almalinux:10 # 或者 fedora:40
+    steps:
+      - name: Install build & rpm tools
+        run: |
+          dnf install -y cmake gcc-c++ rpm-build rpmdevtools git jsoncpp-devel libcurl-devel
+
+      - uses: actions/checkout@v4
+
+      - name: CMake Release
+        run: cmake -B build -DCMAKE_BUILD_TYPE=Release
+
+      - name: Build
+        run: cmake --build build -j$(nproc)
+
+      - name: CPack generate RPM
+        working-directory: build
+        run: cpack -C Release -G RPM
+
+      - name: Upload rpm artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: rpm-package
+          path: build/*.rpm
+  build-windows:
+    runs-on: windows-latest
+    steps:
+      - name: Install dependencies
+        uses: msys2/setup-msys2@v2
+        msystem: UCRT64
+          update: true   # 自动 pacman -Syuu 更新包库
+          install: >-
+            mingw-w64-ucrt-x86_64-gcc
+            mingw-w64-ucrt-x86_64-make
+            mingw-w64-ucrt-x86_64-jsoncpp
+            mingw-w64-ucrt-x86_64-curl
+            mingw-w64-ucrt-x86_64-pkgconf
+            mingw-w64-ucrt-x86_64-cmake
+            mingw-w64-ucrt-x86_64-nsis
+            git
+      - name: Check toolchain
+        run: |
+          gcc --version
+          g++ --version
+          cmake --version
+      - name: Configure & Build (CMake)
+        run: |
+          cmake -B build -DCMAKE_BUILD_TYPE=Release
+          cmake --build build --config Release -j$(nproc)
+
+      - name: Package
+        working-directory: build
+        run: cpack -C Release -G NSIS;ZIP
+
+      - name: Upload build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ucrt64-bin
+          path: build/*.{exe,zip}
+          if-no-files-found: ignore
+        
+  release:
+    needs: build # 等上面所有平台构建全部成功才执行
+    runs-on: ubuntu-latest
+    with:
+          path: build/
+          merge-multiple: true  # 合并到同一目录
+    steps:
+      - name: Download all artifacts
+        uses: actions/download-artifact@v4
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+    
+      - name: Generate SHA256SUMS.txt
+        run: |
+          cd build/
+          find . -maxdepth 1 -type f ! -name "SHA256SUMS" \
+            \( -name "*.tar.gz" -o -name "*.zip" -o -name "*.exe" \
+               -o -name "*.deb" -o -name "*.rpm" \) \
+            -print0 | xargs -0 sha256sum > SHA256SUMS.txt
+          echo "=== Generated checksums ==="
+          cat SHA256SUMS.txt
+    
+        with:
+          files: |
+            bin-*/*
+          generate_release_notes: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
