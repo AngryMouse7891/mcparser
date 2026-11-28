@@ -62,7 +62,8 @@ elseif(MCPARSER_FMT_REPO STREQUAL "gitee")
 elseif(MCPARSER_FMT_REPO STREQUAL "atomgit")
   set(FMT_REPO "https://atomgit.com/GitHub_Trending/fm/fmt.git")
 else()
-  message(FATAL_ERROR "设置的仓库不属于\"github\"、\"gitee\"和\"atomgit\"其中的一种！")
+  message(WARNING "设置的仓库不属于\"github\"、\"gitee\"和\"atomgit\"其中的一种！将设置为GitHub仓库……")
+  set(FMT_REPO "https://github.com/fmtlib/fmt.git")
 endif()
 
 FetchContent_Declare(
