@@ -164,7 +164,7 @@ target_link_libraries(
   OpenSSL::SSL OpenSSL::Crypto
   ${JSONCPP_LIBRARIES}
   ${CURL_LIBRARIES}
-  ${FMT_LIBRARIES}
+  fmt::fmt
 )
 
 if(MSVC)
