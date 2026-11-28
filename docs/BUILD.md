@@ -9,7 +9,7 @@
 在MSYS2 UCRT64终端中输入以下命令以安装工具链以及其它依赖然后配置环境变量：
 
 ```bash
-pacman -S mingw-w64-ucrt-x86_64-{gcc,make,jsoncpp,curl,fmt,pkgconf,cmake} #安装GCC、make、jsoncpp、cURL、fmt、OpenSSL、pkg-config、CMake
+pacman -S mingw-w64-ucrt-x86_64-{gcc,make,jsoncpp,curl,pkgconf,cmake} #安装GCC、make、jsoncpp、cURL、pkg-config、CMake
 export PATH=/ucrt64/bin:$PATH
 ```
 
@@ -76,8 +76,8 @@ cpack -C Release #通过CPack打包
 1. 配置环境
 
 ```bash
-sudo pacman -S fmt jsoncpp curl cmake make pkgconf #如果是Arch Linux
-sudo zypper in libfmt12 fmt-devel jsoncpp-devel libjsoncpp27 libcurl-devel libcurl4 pkgconf pkgconf-pkg-config #如果是 openSUSE
+sudo pacman -S jsoncpp curl cmake make pkgconf #如果是Arch Linux
+sudo zypper in jsoncpp-devel libjsoncpp27 libcurl-devel libcurl4 pkgconf pkgconf-pkg-config #如果是 openSUSE
 ```
 
 你也可以将Ninja作为底层构建工具：
